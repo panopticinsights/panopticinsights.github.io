@@ -97,6 +97,24 @@ body.mapping{--header:clamp(70px,9vh,88px);--gutter:clamp(20px,3.5vw,74px)}
 #viewport{position:relative;flex:auto;min-height:0;overflow:hidden;isolation:isolate;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 47%,color-mix(in srgb,var(--country) 10%,transparent),transparent 73%)}
 #viewport:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
 #viewport:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:radial-gradient(var(--muted) .68px,transparent .85px);background-size:23px 23px;mask-image:linear-gradient(transparent,#000 20%,#000 84%,transparent)}
+#mission{
+  position:absolute;z-index:1;left:var(--gutter);top:calc(50% - 9px);
+  width:clamp(180px,calc(var(--world-left,30vw) - var(--gutter) - 2.6vw),min(29vw,520px));
+  padding:clamp(17px,2.05vw,40px);container-type:inline-size;
+  background:color-mix(in srgb,var(--soft) 50%,transparent);
+  border:1px solid var(--line);border-radius:clamp(16px,1.5vw,26px);
+  pointer-events:none;opacity:0;visibility:hidden;transform:translate(-12px,-50%);
+  transition:opacity .18s,transform .24s,visibility 0s .24s
+}
+#explorer[data-level=world] #viewport.overview #mission{
+  opacity:1;visibility:visible;transform:translate(0,-50%);transition-delay:0s
+}
+#mission h2{display:flex;align-items:center;gap:.8em;color:var(--accent);font-size:clamp(.8125rem,1vw,1rem);font-weight:620;text-transform:uppercase;letter-spacing:.095em;line-height:1.2}
+#mission h2:before{content:"";width:1.9em;height:2px;background:currentColor}
+#mission p{margin-top:clamp(17px,1.8vw,34px);font-size:clamp(1.125rem,10.6cqi,2.625rem);font-weight:570;line-height:1.16;letter-spacing:-.034em;text-wrap:balance}
+#mission strong{color:var(--accent);font-weight:inherit}
+[data-theme=light] #mission{background:rgb(255 255 255 / 50%)}
+[data-theme=light] #mission :is(strong,h2){color:#046fa4}
 #map-view,#labels{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 /* A wrapped SVG <use> instance has no #map-view ancestor in its shadow tree. */
 path[data-id]{fill:var(--inactive);stroke:var(--border);stroke-width:.62;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .32s,stroke .32s}
@@ -152,6 +170,11 @@ path[data-id].region.lit{stroke:var(--highlight)}
 #sources p{margin-top:14px;line-height:1.55}
 #notes{color:var(--muted)}
 #region-list{display:none}
+@media(max-width:960px){
+  #explorer[data-level=world] .controls{top:auto;bottom:12px;transform:none;display:flex}
+  #explorer[data-level=world] .controls button+button{border-top:0;border-left:1px solid var(--line)}
+  #explorer[data-level=world] .controls button{width:38px;height:38px}
+}
 @media(max-width:780px){
   :root,body.mapping{--header:72px;--gutter:20px}
   .brand img,.mapping .brand img{width:126px}
@@ -180,6 +203,19 @@ path[data-id].region.lit{stroke:var(--highlight)}
   #city-info span{font-size:.8rem}
   #sources h2{font-size:1.28rem}
 }
+@media(min-width:600px) and (max-width:700px) and (orientation:portrait){
+  #mission{left:12px;width:min(31vw,calc(var(--world-left,25vw) - 27px));padding:15px 10px}
+  #mission h2{font-size:.75rem;letter-spacing:.06em}
+  #mission h2:before{display:none}
+  #mission p{font-size:clamp(.96rem,12.8cqi,1.125rem);margin-top:12px}
+}
+@media(max-width:599px) and (orientation:portrait){
+  #mission,#explorer[data-level=world] #viewport.overview #mission{top:10px;transform:none;right:var(--gutter);width:auto;padding:14px 18px}
+  #mission h2{font-size:.8125rem}
+  #mission p{margin-top:7px;font-size:clamp(1rem,4.65vw,1.375rem);line-height:1.18;letter-spacing:-.02em}
+  #explorer[data-level=world] #viewport.overview .controls{left:var(--gutter);right:auto;bottom:var(--world-y);transform:translateY(50%);display:block}
+  #explorer[data-level=world] #viewport.overview .controls button+button{border-left:0;border-top:1px solid var(--line)}
+}
 @media(max-width:700px) and (orientation:portrait){
   #explorer[data-level=world] #region-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:4px var(--gutter) 49px}
   #region-list button{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;gap:9px;padding:6px 9px;min-height:clamp(38px,5.7vh,53px);font-size:.9375rem;text-align:left;line-height:1.15}
@@ -187,11 +223,24 @@ path[data-id].region.lit{stroke:var(--highlight)}
   #region-list button:last-child{grid-column:1/-1}
   #region-list button.lit{border-color:var(--accent)}
   .controls{top:auto;bottom:54px;transform:none}
-  #explorer[data-level=world] #viewport:not(.magnified) .controls{display:none}
-  #explorer[data-level=world] .controls{bottom:32px}
+  #explorer[data-level=world] .controls{bottom:4px}
   #explorer[data-level=world] #hint{bottom:6px}
   #crumbs a:not(:only-child) .home-name{display:none}
   #explorer[data-level=city] #crumbs a:nth-child(3),#explorer[data-level=city] #crumbs i:nth-child(4){display:none}
+}
+@media(max-width:599px) and (orientation:portrait) and (max-height:710px){
+  #mission,#explorer[data-level=world] #viewport.overview #mission{top:6px;padding:9px 13px}
+  #mission p{font-size:1rem;margin-top:4px;text-wrap:pretty}
+  #explorer[data-level=world] #region-list{gap:4px;padding-bottom:40px}
+  #explorer[data-level=world] #region-list button{min-height:33px;padding:4px 8px;font-size:.875rem}
+  #explorer[data-level=world] #viewport.overview .controls button{height:31px;width:32px}
+}
+@media(max-width:599px) and (orientation:portrait) and (max-height:610px){
+  #explorer[data-level=world] .map-tools{padding-top:3px;gap:3px}
+  #explorer[data-level=world] #crumbs span{min-height:29px}
+  #explorer[data-level=world] :is(#query,#show-list){height:36px}
+  #explorer[data-level=world] #region-list button{padding:2px 6px;gap:6px}
+  #explorer[data-level=world] #mission p{font-size:.9375rem}
 }
 @media(max-width:360px){
   :root,body.mapping{--gutter:13px;--header:62px}
@@ -208,11 +257,19 @@ path[data-id].region.lit{stroke:var(--highlight)}
   .map-tools{flex-direction:row;align-items:center;padding-top:6px}
   #crumbs{font-size:.94rem;gap:7px}
   .search{flex:0 0 42%}
+  #explorer[data-level=world] .search{flex-basis:min(65%,328px)}
   #query{height:34px}
   #show-list{height:35px}
   #hint{bottom:5px}
   #credits{bottom:1px}
   #labels .region-tag{font-size:.81rem;padding:4px 8px}
+  #mission{padding:13px 16px}
+  #mission h2{font-size:.8125rem}
+  #mission p{font-size:clamp(1rem,min(10cqi,5.2vh),1.375rem);margin-top:10px}
+}
+@media(max-width:610px) and (orientation:landscape){
+  #mission{left:12px;width:29vw;padding:12px}
+  #mission h2:before{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
@@ -274,6 +331,10 @@ path[data-id].region.lit{stroke:var(--highlight)}
         </div>
       </div>
       <div id="viewport" tabindex="0" role="group" aria-label="Интерактивная карта">
+        <aside id="mission" aria-labelledby="mission-title">
+          <h2 id="mission-title">Наша миссия</h2>
+          <p><span>работаем с большими данными чтобы принимать</span> <strong>эффективные решения</strong></p>
+        </aside>
         <svg id="map-view" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs><clipPath id="country-clip"><path clip-rule="evenodd"/></clipPath></defs>
           <g id="shapes" fill-rule="evenodd"></g>
@@ -320,6 +381,9 @@ window.earthGrid = {rows:840, land:"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     $('#title span:first-child').textContent=text('данные для','data for');
     $('#title span:last-child').textContent=text('твоих решений','your decisions');
     $('#explore span').textContent=text('посмотреть','explore');
+    $('#mission-title').textContent=text('Наша миссия','Our mission');
+    $('#mission span').textContent=text('работаем с большими данными чтобы принимать','we work with big data to make');
+    $('#mission strong').textContent=text('эффективные решения','effective decisions');
     document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===root.lang));
     $('.languages').setAttribute('aria-label',text('Язык','Language'));
     $('#theme use').setAttribute('href',dark?'#sun':'#moon');
@@ -708,9 +772,12 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
   const en=()=>root.lang==='en', t=(ru,eng)=>en()?eng:ru;
   const dark=()=>root.dataset.theme==='dark';
   const home=$('#home'), screen=$('#explorer'), view=$('#viewport'), shapes=$('#shapes'), labels=$('#labels');
+  const mission=$('#mission');
   const hint=$('#hint'), tooltip=$('#hover-name'), crumbs=$('#crumbs'), list=$('#region-list');
   const search=$('.search'), input=$('#query'), matches=$('#matches'), info=$('#city-info');
   const small=matchMedia('(max-width:700px) and (orientation:portrait)');
+  const stacked=matchMedia('(max-width:599px) and (orientation:portrait)');
+  const landscapePhone=matchMedia('(max-height:560px) and (orientation:landscape)');
   const reduce=matchMedia('(prefers-reduced-motion:reduce)');
   const ns='http://www.w3.org/2000/svg', rad=Math.PI/180;
   const divisions=document.createElementNS(ns,'path'),mask=$('#country-clip path');
@@ -730,6 +797,7 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
   const regionById=new Map(regions.map(r=>[r.id,r]));
   const countryById=new Map(data.map(c=>[c.id,c]));
   const worldBox=[-174,-56.5,180,83.8];
+  const worldWidth=worldBox[2]-worldBox[0],worldHeight=project(worldBox[1])-project(worldBox[3]);
   const name=obj=>obj[root.lang];
   const shade=r=>r[dark()?'dark':'light'];
   const route=(r,c,s)=>'#map'+(r?'/'+r.id:'')+(c?'/'+c.id:'')+(s?'/'+s.id:'');
@@ -746,6 +814,7 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
   }
   let region=null,country=null,city=null,level='world',initialized=false;
   let width=0,height=0,camera=null,base=null,frame=0,animateId=0;
+  let worldFit,worldCenter;
   const minZoom=.75,maxZoom=20,cityZoom=2.25;
   let maxScale=0,panFloor=Infinity;
   let wheelGoal=null,wheelFrame=0,lastFrame=0,labelOrigin=null,queuedWheel=null;
@@ -830,9 +899,30 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
     const k=Math.max(.001,Math.min((width-2*hpad)/(east-west),(availableHeight-vpad*2-12)/((bottom-top)*aspect)));
     return {x:(east+west)/2,y:(bottom+top)/2,k,aspect};
   }
+  // Shift the camera, not the SVG, so hit testing, wheel anchors and labels agree.
+  function worldCamera(k){
+    return {...worldFit,k,x:worldFit.x-(worldCenter.x-width/2)/k,
+      y:worldFit.y-(worldCenter.y-height/2+9)/k};
+  }
+  function worldOverview(){
+    worldFit=fitted(null);
+    let k=worldFit.k*.75;
+    if(stacked.matches){
+      const top=mission.offsetTop+mission.offsetHeight+5;
+      const bottom=height-27;
+      k=Math.min(k,Math.max(1,bottom-top)/worldHeight);
+      worldCenter={x:width-12-worldWidth*k/2,y:(top+bottom)/2};
+      view.style.setProperty('--world-y',(height-worldCenter.y)+'px');
+    }else{
+      const right=small.matches?12:width<=960?width*.035:Math.max(Math.min(width*.066,100),width*.02+62);
+      worldCenter={x:Math.min(width*.66,width-right-worldWidth*k/2),y:height/2-9};
+      view.style.setProperty('--world-left',(worldCenter.x-worldWidth*k/2)+'px');
+    }
+    return worldCamera(k);
+  }
   function measure(){
     width=view.clientWidth;height=view.clientHeight;
-    base=fitted(country||region);
+    base=region?fitted(country||region):worldOverview();
     maxScale=base.k*maxZoom;
     // Even a small island must be able to reach its own fitted scale.
     if(level==='region')for(const c of objects)maxScale=Math.max(maxScale,fitted(c).k);
@@ -848,6 +938,8 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
     $('#zoom-in').disabled=k>=maxScale;
     $('#zoom-out').disabled=!region&&k<=base.k*minZoom;
     view.classList.toggle('magnified',Math.abs(k/base.k-1)>.001);
+    const rest=!region&&k<=base.k*1.001&&worldCamera(k);
+    view.classList.toggle('overview',!!rest&&Math.hypot(x-rest.x,y-rest.y)*k<2);
   }
   function gotoCamera(target,smooth=true){
     stopWheel();
@@ -887,7 +979,7 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
   function bound(target){
     if(region)return {...target,y:clamp(target.y,project(85),project(-65))};
     const dx=width*.48/base.k,dy=height*.48/base.k/base.aspect;
-    return {...target,x:clamp(target.x,base.x-dx,base.x+dx),y:clamp(target.y,base.y-dy,base.y+dy)};
+    return {...target,x:clamp(target.x,worldFit.x-dx,worldFit.x+dx),y:clamp(target.y,worldFit.y-dy,worldFit.y+dy)};
   }
   function panned(from,dx,dy){
     const x=from.x+dx/from.k,y=from.y+dy/(from.k*from.aspect);
@@ -938,12 +1030,14 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
       }
     }else if(city&&requested<base.k*1.75)enterLevel(region,country);
     const k=clamp(requested,zoomFloor(),Math.max(maxScale,from.k));
+    if(!region&&k<=base.k)return worldCamera(k);
     // A pan into another latitude must not stretch the map on the next wheel tick.
     const aspect=country&&country===previousCountry?from.aspect:base.aspect;
     return bound({k,aspect,x:x-(px-width/2)/k,y:y-(py-height/2+9)/(k*aspect)});
   }
   function zoom(ratio){
-    const target=zoomTarget(wheelGoal||camera,ratio,width/2,height/2-9);
+    const center=view.classList.contains('overview')?worldCenter:{x:width/2,y:height/2-9};
+    const target=zoomTarget(wheelGoal||camera,ratio,center.x,center.y);
     if(target)gotoCamera(target);
   }
   function placeLabels(){
@@ -967,18 +1061,26 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
     };
     const frag=document.createDocumentFragment();
     const items=city?[city,...objects.filter(i=>i!==city)]:objects;
+    // Leave a row for the Middle East between Europe, Asia and Africa at small scales.
+    const middle=!region&&xy(regionById.get('middle-east'))[1];
+    const row=landscapePhone.matches?31:width<=780?35:39;
     for(const obj of items){
       const [x,y]=xy(obj);
       if(x<0||y<0||x>width||y>height)continue;
       const tag=name(obj);
       let btn;
       if(!region){
-        const w=widthOf(tag,clamp(width*.011,13,17))+28;
-        const u=clamp(x,w/2+4,width-w/2-4);
-        let v=[y,y-33,y+33,y-66,y+66].find(v=>room(u,v,w,29));
-        if(v==null)v=y;
+        const w=landscapePhone.matches?widthOf(tag,13)+20:widthOf(tag,clamp(width*.011,13,17))+28;
+        // Keep the two American labels clear of Europe and Africa on short screens.
+        const offset=landscapePhone.matches&&['north-america','latam'].includes(obj.id)
+          ?Math.max(0,1.08-camera.k)*(15-obj.point[0]):0;
+        const u=clamp(x-offset,w/2+4,width-w/2-4);
+        let anchor=y;
+        if(obj.id==='africa')anchor=Math.max(y,middle+row);
+        if(obj.id==='europe'||obj.id==='asia')anchor=Math.min(y,middle-row);
+        const v=[0,-row,row,-2*row,2*row].map(d=>anchor+d).find(v=>room(u,v,w,row-7))??y;
         btn=make('button','region-tag',tag);
-        btn.style.left=u+'px';btn.style.top=v+'px';taken.push([u,v,w,30]);
+        btn.style.left=u+'px';btn.style.top=v+'px';taken.push([u,v,w,row-7]);
       }else{
         const gap=country?clamp(22-2*scale,11,20):13;
         if(underControls(x,y,15,15))continue;
@@ -1347,7 +1449,10 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
   },{passive:false});
   addEventListener('appearance',()=>{
     if(!active())return;
-    closeSearch();populate();measure();placeLabels();
+    const atRest=view.classList.contains('overview');
+    closeSearch();populate();measure();
+    if(atRest)gotoCamera(base,false);
+    else placeLabels();
   });
   addEventListener('hashchange',sync);
   sync();
