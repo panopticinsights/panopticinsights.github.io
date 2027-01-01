@@ -103,8 +103,8 @@ body.mapping{--header:clamp(70px,9vh,88px);--gutter:clamp(20px,3.5vw,74px)}
   padding:clamp(17px,2.05vw,40px);container-type:inline-size;
   background:color-mix(in srgb,var(--soft) 50%,transparent);
   border:1px solid var(--line);border-radius:clamp(16px,1.5vw,26px);
-  pointer-events:none;opacity:0;visibility:hidden;transform:translate(-12px,-50%);
-  transition:opacity .18s,transform .24s,visibility 0s .24s
+  pointer-events:none;opacity:0;visibility:hidden;transform:translate(-24px,-50%);
+  transition:opacity .32s ease-in-out,transform .4s ease-in-out,visibility 0s .4s
 }
 #explorer[data-level=world] #viewport.overview #mission{
   opacity:1;visibility:visible;transform:translate(0,-50%);transition-delay:0s
@@ -128,7 +128,8 @@ path[data-id].region.lit{stroke:var(--highlight)}
 #viewport.dragging,#viewport.dragging *{cursor:grabbing!important}
 #labels{pointer-events:none;transition:opacity .17s;transform-origin:0 0}
 #viewport.wheeling #labels{overflow:visible}
-#viewport.wheeling #labels button{transform:translate(-50%,-50%) scale(var(--counter-scale,1));transition:none}
+#viewport:is(.wheeling,.moving) #labels button{transform:translate(-50%,-50%) scale(var(--counter-scale,1));transition:none}
+#viewport.moving #labels button{pointer-events:none}
 #labels.fade{opacity:0}
 #labels button{position:absolute;white-space:nowrap;pointer-events:auto;font-size:.9rem;font-weight:540;transform:translate(-50%,-50%);border-radius:7px}
 #labels .region-tag{padding:8px 15px;border:1px solid var(--line);border-radius:40px;background:var(--tag);box-shadow:0 3px 18px #00193f1c;font-size:clamp(.875rem,1.07vw,1.0625rem);font-weight:590;line-height:1.1}
@@ -241,6 +242,9 @@ path[data-id].region.lit{stroke:var(--highlight)}
   #explorer[data-level=world] :is(#query,#show-list){height:36px}
   #explorer[data-level=world] #region-list button{padding:2px 6px;gap:6px}
   #explorer[data-level=world] #mission p{font-size:.9375rem}
+}
+@media(max-width:420px) and (orientation:portrait){
+  #explorer[data-level=world] #viewport:not(.overview) #hint{left:var(--gutter);transform:none;width:auto;bottom:10px}
 }
 @media(max-width:360px){
   :root,body.mapping{--gutter:13px;--header:62px}
@@ -900,9 +904,9 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
     return {x:(east+west)/2,y:(bottom+top)/2,k,aspect};
   }
   // Shift the camera, not the SVG, so hit testing, wheel anchors and labels agree.
-  function worldCamera(k){
-    return {...worldFit,k,x:worldFit.x-(worldCenter.x-width/2)/k,
-      y:worldFit.y-(worldCenter.y-height/2+9)/k};
+  function worldCamera(k,offset=1){
+    return {...worldFit,k,x:worldFit.x-(worldCenter.x-width/2)*offset/k,
+      y:worldFit.y-(worldCenter.y-height/2+9)*offset/k};
   }
   function worldOverview(){
     worldFit=fitted(null);
@@ -948,8 +952,11 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
     const start=camera;
     const id=++animateId;
     setHovered(null);
-    const duration=!smooth||reduce.matches||!start?0:640;
-    labels.classList.add('fade');
+    const centerWorld=!region&&!!start&&start.aspect===1&&
+      (target===worldFit||target===base)&&start.k<=worldFit.k*1.01&&
+      !labels.classList.contains('fade');
+    const duration=!smooth||reduce.matches||!start?0:centerWorld?520:640;
+    if(!centerWorld)labels.classList.add('fade');
     if(duration)view.classList.add('moving');
     const time=performance.now();
     function tick(now){
@@ -961,6 +968,7 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
         const a=Math.abs(target.k-start.k)<.001?u:(1/k-1/start.k)/(1/target.k-1/start.k);
         camera={x:start.x+(target.x-start.x)*a,y:start.y+(target.y-start.y)*a,k,aspect:start.aspect+(target.aspect-start.aspect)*u};
         draw();
+        if(centerWorld)moveLabels();
         frame=requestAnimationFrame(tick);
       }else{
         camera={...target};draw();
@@ -1009,6 +1017,19 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
   const zoomFloor=()=>Math.min(base.k*minZoom,panFloor);
   function zoomTarget(from,ratio,px,py,pinch=false){
     const requested=from.k*ratio,previousCountry=country;
+    // Use the first zoom step to open the centered world before anchoring to the cursor.
+    if(!region){
+      const opening=from.k<worldFit.k&&requested>base.k&&ratio>1;
+      const closing=from.k>base.k&&requested<worldFit.k&&ratio<1;
+      if(opening||closing){
+        if(pinch){
+          const k=clamp(requested,base.k,worldFit.k);
+          return worldCamera(k,(worldFit.k-k)/(worldFit.k-base.k));
+        }
+        if(opening)return worldFit;
+        return from.k>worldFit.k*1.001&&requested>base.k*1.001?worldFit:base;
+      }
+    }
     // Zooming past the fitted region or country opens its parent overview.
     if(!pinch&&region&&requested<zoomFloor()&&ratio<1){
       location.hash=country?route(region):'#map';
@@ -1036,8 +1057,7 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
     return bound({k,aspect,x:x-(px-width/2)/k,y:y-(py-height/2+9)/(k*aspect)});
   }
   function zoom(ratio){
-    const center=view.classList.contains('overview')?worldCenter:{x:width/2,y:height/2-9};
-    const target=zoomTarget(wheelGoal||camera,ratio,center.x,center.y);
+    const target=zoomTarget(wheelGoal||camera,ratio,width/2,height/2-9);
     if(target)gotoCamera(target);
   }
   function placeLabels(){
@@ -1045,7 +1065,8 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
     labelOrigin=camera;
     labels.style.removeProperty('transform');
     labels.style.removeProperty('--counter-scale');
-    if(!active()||!camera||(!region&&small.matches&&camera.k<=base.k*1.001))return;
+    // On phones the region list remains available until the map has room for labels.
+    if(!active()||!camera||(!region&&small.matches&&camera.k<=worldFit.k*1.001))return;
     const taken=[], dots=[];
     const limit=Math.round(clamp(width*height/36500,9,24)*Math.sqrt(camera.k/base.k));
     const scale=camera.k/base.k;
@@ -1355,6 +1376,7 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
       if(drag.d&&fingers.size===2){
         const [a,b]=[...fingers.values()],rect=view.getBoundingClientRect();
         const d=Math.max(distance(),1);
+        if(d!==drag.d)drag.opening=d>drag.d;
         camera=zoomTarget(camera,d/drag.d,(a.x+b.x)/2-rect.left,(a.y+b.y)/2-rect.top,true);
         drag.d=d;
       }
@@ -1375,9 +1397,11 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
   function release(e){
     if(!fingers.delete(e.pointerId))return;
     if(panFrame){cancelAnimationFrame(panFrame);followPan();}
-    if(fingers.size===1){drag={...[...fingers.values()][0],from:camera};return;}
+    if(fingers.size===1){drag={...[...fingers.values()][0],from:camera,opening:drag.opening};return;}
+    const settle=drag.opening;
     drag=null;
     if(suppress){view.classList.remove('dragging');placeLabels();labels.classList.remove('fade');}
+    if(settle!=null&&!region&&camera.k>base.k&&camera.k<worldFit.k)gotoCamera(settle?worldFit:base);
   }
   addEventListener('pointerup',release);addEventListener('pointercancel',release);
   view.addEventListener('pointerleave',()=>setHovered(null));
@@ -1409,7 +1433,12 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
       camera=goal;draw();stopWheel();return;
     }
     draw();
-    // Keep existing labels pinned during the gesture and reflow only as needed.
+    moveLabels();
+    wheelFrame=requestAnimationFrame(wheelTick);
+  }
+  // Reuse the map transform so region labels move with the continents.
+  function moveLabels(){
+    const {k}=camera;
     const s=k/labelOrigin.k;
     if(s<.78||s>1.4||Math.abs(camera.aspect-labelOrigin.aspect)>.001)placeLabels();
     else{
@@ -1418,12 +1447,15 @@ window.admin1={"AFG":"M66829-34548l15 36 128 0 23 12 5 47-84 71-10 112 24 89 81 
       labels.style.transform='translate('+dx+'px,'+dy+'px) scale('+s+')';
       labels.style.setProperty('--counter-scale',1/s);
     }
-    wheelFrame=requestAnimationFrame(wheelTick);
   }
   function wheelZoom(ratio,x,y){
     const from=wheelGoal||camera;
     const target=zoomTarget(from,ratio,x,y);
     if(!target||target.k===from.k)return;
+    if(!region&&(target===worldFit||target===base)){
+      gotoCamera(target);
+      return;
+    }
     wheelGoal=target;
     if(!wheelFrame){
       setHovered(null);
